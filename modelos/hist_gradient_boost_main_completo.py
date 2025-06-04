@@ -1,5 +1,5 @@
 import sys
-import os
+from pathlib import Path
 import pandas as pd
 import numpy as np
 import joblib
@@ -8,9 +8,9 @@ import seaborn as sns
 from sklearn.metrics import mean_squared_error, r2_score
 from sklearn.inspection import permutation_importance
 
-# === Caminho absoluto do projeto raiz ===
-PROJETO_PATH = r"C:\Users\bruno\OneDrive\Projeto Solar\projeto_previsao_solar"
-sys.path.append(PROJETO_PATH)
+# === Caminho do diretório do projeto ===
+PROJETO_PATH = Path(__file__).resolve().parent.parent
+sys.path.append(str(PROJETO_PATH))
 
 # === Imports funcionais ===
 from preprocessamento import preprocessar_dados
@@ -20,7 +20,7 @@ from hist_gradient_boost_model import treinar_modelo_hist_gb
 
 # === 1. Pré-processamento ===
 X_train, X_val, X_test, y_train, y_val, y_test, scaler = preprocessar_dados(
-    caminho_csv=os.path.join(PROJETO_PATH, 'dados', 'OpenMeteo_com_Produ__o_Fotovoltaica.csv'),
+    caminho_csv=PROJETO_PATH / 'dados' / 'OpenMeteo_com_Produ__o_Fotovoltaica.csv',
     metodo_imputacao='drop',
     escalonamento='standard',
     test_size=0.3
