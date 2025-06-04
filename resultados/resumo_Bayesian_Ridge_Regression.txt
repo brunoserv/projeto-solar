@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Bayesian Ridge Regression ---
+RMSE              : 994.2345
+MAE               : 646.4995
+MedAE             : 376.9297
+MAPE (%)          : 16503.10
+SMAPE (%)         : 120.46
+RMSLE             : 2.6045
+Max Error         : 5953.98
+Bias              : 4.2049
+WAPE (%)          : 38.59
+CV(RMSE)          : 0.5935
+R²                : 0.8005
+Explained Variance: 0.8005

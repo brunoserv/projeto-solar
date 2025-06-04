@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Passive Aggressive Regression ---
+RMSE              : 1082.9664
+MAE               : 556.8796
+MedAE             : 190.7815
+MAPE (%)          : 4612.74
+SMAPE (%)         : 121.95
+RMSLE             : 1.5644
+Max Error         : 7308.55
+Bias              : -115.1681
+WAPE (%)          : 33.24
+CV(RMSE)          : 0.6465
+R²                : 0.7633
+Explained Variance: 0.7660

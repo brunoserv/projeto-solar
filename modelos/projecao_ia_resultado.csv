@@ -1,0 +1,11 @@
+Ano,Custo por kWh - Bateria (R$),Custo por kWh - Rede (R$),Eficiência Bateria (%),Capacidade Real Bateria (kWh),Melhor Escolha,Classe,IA_Recomendacao
+2025,4.4321,1.2555,95.0,30.0,Rede,0,Rede
+2026,4.5692,1.3308,92.2,29.1,Rede,0,Rede
+2027,4.7105,1.4107,89.4,28.2,Rede,0,Rede
+2028,4.8562,1.4953,86.7,27.4,Rede,0,Rede
+2029,5.0064,1.585,84.1,26.6,Rede,0,Rede
+2030,5.1612,1.6801,81.6,25.8,Rede,0,Rede
+2031,5.3209,1.781,79.1,25.0,Rede,0,Rede
+2032,5.4854,1.8878,76.8,24.2,Rede,0,Rede
+2033,5.6551,2.0011,74.5,23.5,Rede,0,Rede
+2034,5.83,2.1211,72.2,22.8,Rede,0,Rede

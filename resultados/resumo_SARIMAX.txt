@@ -1,0 +1,13 @@
+--- Avaliação do modelo: SARIMAX ---
+RMSE              : 3304.2101
+MAE               : 2989.4132
+MedAE             : 3149.4424
+MAPE (%)          : 3248.37
+SMAPE (%)         : 90.05
+RMSLE             : 1.3832
+Max Error         : 5729.79
+Bias              : -2899.0265
+WAPE (%)          : 64.94
+CV(RMSE)          : 0.7177
+R²                : -3.4833
+Explained Variance: -0.0321

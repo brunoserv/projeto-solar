@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Lasso Regression ---
+RMSE              : 994.9747
+MAE               : 644.5444
+MedAE             : 375.1687
+MAPE (%)          : 16307.48
+SMAPE (%)         : 120.51
+RMSLE             : 2.5900
+Max Error         : 5995.78
+Bias              : 4.1703
+WAPE (%)          : 38.48
+CV(RMSE)          : 0.5940
+R²                : 0.8002
+Explained Variance: 0.8002

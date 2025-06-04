@@ -1,0 +1,13 @@
+--- Avaliação do modelo: LSTM ---
+RMSE              : 1466.9208
+MAE               : 1030.2336
+MedAE             : 649.0412
+MAPE (%)          : 2302.90
+SMAPE (%)         : 66.45
+RMSLE             : 1.1708
+Max Error         : 5120.60
+Bias              : -606.1873
+WAPE (%)          : 39.09
+CV(RMSE)          : 0.5566
+R²                : 0.5614
+Explained Variance: 0.6363

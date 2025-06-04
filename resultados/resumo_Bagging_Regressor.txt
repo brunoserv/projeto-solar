@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Bagging Regressor ---
+RMSE              : 690.8910
+MAE               : 364.6415
+MedAE             : 52.8386
+MAPE (%)          : 2441.66
+SMAPE (%)         : 25.37
+RMSLE             : 0.9300
+Max Error         : 5961.82
+Bias              : -11.3536
+WAPE (%)          : 21.77
+CV(RMSE)          : 0.4124
+R²                : 0.9037
+Explained Variance: 0.9037

@@ -1,0 +1,13 @@
+--- Avaliação do modelo: CatBoost ---
+RMSE              : 697.2838
+MAE               : 382.6132
+MedAE             : 113.8889
+MAPE (%)          : 4056.86
+SMAPE (%)         : 114.79
+RMSLE             : 1.3327
+Max Error         : 5883.82
+Bias              : -8.9394
+WAPE (%)          : 22.84
+CV(RMSE)          : 0.4163
+R²                : 0.9019
+Explained Variance: 0.9019

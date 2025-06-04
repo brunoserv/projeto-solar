@@ -1,0 +1,13 @@
+--- Avaliação do modelo: MLP ---
+RMSE              : 718.3446
+MAE               : 384.2281
+MedAE             : 98.0114
+MAPE (%)          : 3598.30
+SMAPE (%)         : 114.39
+RMSLE             : 1.2037
+Max Error         : 6565.35
+Bias              : -2.6730
+WAPE (%)          : 22.94
+CV(RMSE)          : 0.4288
+R²                : 0.8959
+Explained Variance: 0.8959

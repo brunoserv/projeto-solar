@@ -1,0 +1,13 @@
+--- Avaliação do modelo: HistGB_ComFiltro ---
+RMSE              : 1038.6805
+MAE               : 719.1885
+MedAE             : 476.1187
+MAPE (%)          : 2961.29
+SMAPE (%)         : 50.65
+RMSLE             : 1.1854
+Max Error         : 5851.60
+Bias              : -10.9262
+WAPE (%)          : 25.21
+CV(RMSE)          : 0.3641
+R²                : 0.7759
+Explained Variance: 0.7759

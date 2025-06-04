@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Regressão Linear ---
+RMSE              : 994.2103
+MAE               : 646.5089
+MedAE             : 377.2022
+MAPE (%)          : 16500.76
+SMAPE (%)         : 120.46
+RMSLE             : 2.6046
+Max Error         : 5952.93
+Bias              : 4.1764
+WAPE (%)          : 38.59
+CV(RMSE)          : 0.5935
+R²                : 0.8005
+Explained Variance: 0.8005

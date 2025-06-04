@@ -1,0 +1,14 @@
+Métrica,Sem Filtro,Com Filtro
+--- Avaliação do modelo,,
+RMSE              ,1027.1801,1038.6805
+MAE               ,697.9521,719.1885
+MedAE             ,449.8001,476.1187
+MAPE (%)          ,2306.18,2961.29
+SMAPE (%)         ,55.34,50.65
+RMSLE             ,1.2022,1.1854
+Max Error         ,5117.58,5851.6
+Bias              ,1.6444,-10.9262
+WAPE (%)          ,26.48,25.21
+CV(RMSE)          ,0.3897,0.3641
+R²                ,0.7849,0.7759
+Explained Variance,0.7849,0.7759

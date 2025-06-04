@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Huber Regression ---
+RMSE              : 1068.3997
+MAE               : 566.1498
+MedAE             : 198.9705
+MAPE (%)          : 6285.15
+SMAPE (%)         : 121.78
+RMSLE             : 1.9808
+Max Error         : 7340.96
+Bias              : -118.3824
+WAPE (%)          : 33.80
+CV(RMSE)          : 0.6378
+R²                : 0.7697
+Explained Variance: 0.7725

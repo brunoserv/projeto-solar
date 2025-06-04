@@ -1,0 +1,13 @@
+--- Avaliação do modelo: VotingRegressor ---
+RMSE              : 736.3015
+MAE               : 441.3097
+MedAE             : 186.8955
+MAPE (%)          : 7910.79
+SMAPE (%)         : 114.97
+RMSLE             : 2.0949
+Max Error         : 5946.00
+Bias              : -4.1712
+WAPE (%)          : 26.35
+CV(RMSE)          : 0.4396
+R²                : 0.8906
+Explained Variance: 0.8906

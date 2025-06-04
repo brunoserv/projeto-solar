@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Prophet ---
+RMSE              : 2243.8503
+MAE               : 1935.5413
+MedAE             : 1549.4761
+MAPE (%)          : 82269.07
+SMAPE (%)         : 142.10
+RMSLE             : 4.7119
+Max Error         : 6681.34
+Bias              : -10.9907
+WAPE (%)          : 115.55
+CV(RMSE)          : 1.3395
+R²                : -0.0160
+Explained Variance: -0.0160

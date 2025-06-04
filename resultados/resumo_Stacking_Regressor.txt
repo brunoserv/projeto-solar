@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Stacking Regressor ---
+RMSE              : 707.2148
+MAE               : 384.1539
+MedAE             : 95.5559
+MAPE (%)          : 3433.78
+SMAPE (%)         : 114.06
+RMSLE             : 1.1815
+Max Error         : 5958.47
+Bias              : -11.9393
+WAPE (%)          : 22.93
+CV(RMSE)          : 0.4222
+R²                : 0.8991
+Explained Variance: 0.8991

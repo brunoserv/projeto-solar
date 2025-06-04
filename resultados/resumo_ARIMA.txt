@@ -1,0 +1,13 @@
+--- Avaliação do modelo: ARIMA ---
+RMSE              : 2651.3672
+MAE               : 1547.8400
+MedAE             : 42.2350
+MAPE (%)          : 53.79
+SMAPE (%)         : 200.00
+RMSLE             : 4.9621
+Max Error         : 7814.85
+Bias              : -1547.8400
+WAPE (%)          : 100.00
+CV(RMSE)          : 1.7129
+R²                : -0.5170
+Explained Variance: 0.0000

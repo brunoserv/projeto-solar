@@ -1,0 +1,13 @@
+--- Avaliação do modelo: SGD Regression ---
+RMSE              : 995.6988
+MAE               : 648.2025
+MedAE             : 382.9504
+MAPE (%)          : 16792.55
+SMAPE (%)         : 120.46
+RMSLE             : 2.5969
+Max Error         : 5990.12
+Bias              : 7.6705
+WAPE (%)          : 38.70
+CV(RMSE)          : 0.5944
+R²                : 0.7999
+Explained Variance: 0.8000

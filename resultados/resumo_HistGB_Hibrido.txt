@@ -1,0 +1,13 @@
+--- Avaliação do modelo: HistGB_Hibrido ---
+RMSE              : 1001.9326
+MAE               : 700.7679
+MedAE             : 481.5999
+MAPE (%)          : 2901.19
+SMAPE (%)         : 50.46
+RMSLE             : 1.1833
+Max Error         : 5786.92
+Bias              : -3.7179
+WAPE (%)          : 24.41
+CV(RMSE)          : 0.3491
+R²                : 0.7903
+Explained Variance: 0.7903

@@ -1,0 +1,13 @@
+--- Avaliação do modelo: LightGBM ---
+RMSE              : 681.5136
+MAE               : 364.8669
+MedAE             : 87.0092
+MAPE (%)          : 3154.36
+SMAPE (%)         : 112.66
+RMSLE             : 1.1075
+Max Error         : 6191.51
+Bias              : -6.3880
+WAPE (%)          : 21.78
+CV(RMSE)          : 0.4068
+R²                : 0.9063
+Explained Variance: 0.9063

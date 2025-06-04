@@ -1,0 +1,13 @@
+--- Avaliação do modelo: KNN ---
+RMSE              : 890.4862
+MAE               : 474.7241
+MedAE             : 98.0760
+MAPE (%)          : 4587.58
+SMAPE (%)         : 32.38
+RMSLE             : 1.2249
+Max Error         : 6767.73
+Bias              : -0.5635
+WAPE (%)          : 28.34
+CV(RMSE)          : 0.5316
+R²                : 0.8400
+Explained Variance: 0.8400

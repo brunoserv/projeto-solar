@@ -1,0 +1,13 @@
+--- Avaliação do modelo: XGBoost ---
+RMSE              : 682.8831
+MAE               : 367.1531
+MedAE             : 93.0692
+MAPE (%)          : 3048.58
+SMAPE (%)         : 113.10
+RMSLE             : 1.1776
+Max Error         : 6225.31
+Bias              : -10.7287
+WAPE (%)          : 21.92
+CV(RMSE)          : 0.4077
+R²                : 0.9059
+Explained Variance: 0.9059

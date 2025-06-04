@@ -1,0 +1,13 @@
+--- Avaliação do modelo: AdaBoost ---
+RMSE              : 905.8273
+MAE               : 570.3799
+MedAE             : 195.5255
+MAPE (%)          : 14123.36
+SMAPE (%)         : 118.16
+RMSLE             : 2.5632
+Max Error         : 5569.14
+Bias              : 15.3342
+WAPE (%)          : 34.05
+CV(RMSE)          : 0.5408
+R²                : 0.8344
+Explained Variance: 0.8345

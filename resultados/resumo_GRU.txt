@@ -1,0 +1,13 @@
+--- Avaliação do modelo: GRU ---
+RMSE              : 879.2955
+MAE               : 495.7578
+MedAE             : 130.9152
+MAPE (%)          : 4191.91
+SMAPE (%)         : 117.12
+RMSLE             : 1.3275
+Max Error         : 6243.27
+Bias              : -109.3195
+WAPE (%)          : 29.60
+CV(RMSE)          : 0.5249
+R²                : 0.8440
+Explained Variance: 0.8464

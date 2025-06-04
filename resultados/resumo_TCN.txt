@@ -1,0 +1,13 @@
+--- Avaliação do modelo: TCN ---
+RMSE              : 762.1532
+MAE               : 418.8323
+MedAE             : 105.8436
+MAPE (%)          : 3964.55
+SMAPE (%)         : 115.99
+RMSLE             : 1.2274
+Max Error         : 6050.44
+Bias              : -59.2213
+WAPE (%)          : 25.00
+CV(RMSE)          : 0.4550
+R²                : 0.8828
+Explained Variance: 0.8835

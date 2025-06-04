@@ -1,0 +1,13 @@
+--- Avaliação do modelo: SVR ---
+RMSE              : 964.7033
+MAE               : 467.9164
+MedAE             : 113.2241
+MAPE (%)          : 2800.70
+SMAPE (%)         : 117.86
+RMSLE             : 1.1863
+Max Error         : 6811.97
+Bias              : -97.8196
+WAPE (%)          : 27.93
+CV(RMSE)          : 0.5759
+R²                : 0.8122
+Explained Variance: 0.8141

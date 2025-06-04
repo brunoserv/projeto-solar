@@ -1,0 +1,13 @@
+--- Avaliação do modelo: SVR GridSearch ---
+RMSE              : 964.6449
+MAE               : 467.9960
+MedAE             : 113.6126
+MAPE (%)          : 2811.06
+SMAPE (%)         : 117.86
+RMSLE             : 1.1893
+Max Error         : 6811.72
+Bias              : -97.7395
+WAPE (%)          : 27.94
+CV(RMSE)          : 0.5759
+R²                : 0.8122
+Explained Variance: 0.8142

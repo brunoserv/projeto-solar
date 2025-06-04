@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Gradient Boosting ---
+RMSE              : 725.3458
+MAE               : 405.7691
+MedAE             : 131.1180
+MAPE (%)          : 5447.30
+SMAPE (%)         : 115.69
+RMSLE             : 1.4088
+Max Error         : 6028.67
+Bias              : -6.0249
+WAPE (%)          : 24.22
+CV(RMSE)          : 0.4330
+R²                : 0.8938
+Explained Variance: 0.8938

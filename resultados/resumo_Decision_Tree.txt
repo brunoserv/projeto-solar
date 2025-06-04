@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Decision Tree ---
+RMSE              : 976.6032
+MAE               : 499.6799
+MedAE             : 38.1600
+MAPE (%)          : 2228.20
+SMAPE (%)         : 28.04
+RMSLE             : 1.0245
+Max Error         : 7895.42
+Bias              : -9.1476
+WAPE (%)          : 29.83
+CV(RMSE)          : 0.5830
+R²                : 0.8075
+Explained Variance: 0.8076

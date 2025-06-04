@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Random Forest ---
+RMSE              : 692.3798
+MAE               : 365.2627
+MedAE             : 55.5924
+MAPE (%)          : 2487.16
+SMAPE (%)         : 25.20
+RMSLE             : 0.9308
+Max Error         : 6026.77
+Bias              : -10.7291
+WAPE (%)          : 21.81
+CV(RMSE)          : 0.4133
+R²                : 0.9033
+Explained Variance: 0.9033

@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Elastic Net ---
+RMSE              : 1177.3098
+MAE               : 789.2874
+MedAE             : 336.7091
+MAPE (%)          : 18275.17
+SMAPE (%)         : 124.42
+RMSLE             : 2.8460
+Max Error         : 5241.47
+Bias              : -8.6813
+WAPE (%)          : 47.12
+CV(RMSE)          : 0.7028
+R²                : 0.7203
+Explained Variance: 0.7203

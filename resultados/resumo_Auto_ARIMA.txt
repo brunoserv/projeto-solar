@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Auto ARIMA ---
+RMSE              : 2226.1320
+MAE               : 1936.4489
+MedAE             : 1674.2205
+MAPE (%)          : 83411.61
+SMAPE (%)         : 141.74
+RMSLE             : 4.7235
+Max Error         : 6494.25
+Bias              : -0.8902
+WAPE (%)          : 115.60
+CV(RMSE)          : 1.3289
+R²                : -0.0000
+Explained Variance: 0.0000

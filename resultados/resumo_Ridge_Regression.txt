@@ -1,0 +1,13 @@
+--- Avaliação do modelo: Ridge Regression ---
+RMSE              : 994.2755
+MAE               : 646.4638
+MedAE             : 376.1238
+MAPE (%)          : 16503.60
+SMAPE (%)         : 120.46
+RMSLE             : 2.6043
+Max Error         : 5955.77
+Bias              : 4.2403
+WAPE (%)          : 38.59
+CV(RMSE)          : 0.5936
+R²                : 0.8005
+Explained Variance: 0.8005

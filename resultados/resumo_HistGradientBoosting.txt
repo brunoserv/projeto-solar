@@ -1,0 +1,13 @@
+--- Avaliação do modelo: HistGradientBoosting ---
+RMSE              : 1027.1801
+MAE               : 697.9521
+MedAE             : 449.8001
+MAPE (%)          : 2306.18
+SMAPE (%)         : 55.34
+RMSLE             : 1.2022
+Max Error         : 5117.58
+Bias              : 1.6444
+WAPE (%)          : 26.48
+CV(RMSE)          : 0.3897
+R²                : 0.7849
+Explained Variance: 0.7849
