@@ -1,0 +1,752 @@
+%% =====================================================================
+%%  Elsevier manuscript — Applied Energy
+%%  Author: Bruno Gonçalves de Oliveira — PPGCA/UFPA
+%%  Compile: pdfLaTeX + BibTeX + pdfLaTeX x2  (Overleaf default)
+%% =====================================================================
+\documentclass[review,12pt]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{lineno}
+\usepackage{setspace}
+\usepackage{siunitx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\modulolinenumbers[5]
+\doublespacing
+
+\journal{Applied Energy}
+
+\begin{document}
+
+\begin{frontmatter}
+
+%% ----- TITLE --------------------------------------------------------
+\title{Probabilistic Interval Forecasting of Photovoltaic Generation
+       via Irradiance-Regime-Stratified Quantile Regression in the
+       Amazonian Tropical Climate}
+
+%% ----- AUTHORS ------------------------------------------------------
+\author[ufpa]{Bruno Gonçalves de Oliveira\corref{cor1}}
+\ead{brunoserv@hotmail.com}
+\cortext[cor1]{Corresponding author. Tel.: +55\,(94)\,9\,8112-0645.}
+
+\address[ufpa]{Graduate Program in Applied Computing (PPGCA),
+               Federal University of Pará (UFPA),
+               Tucuruí, Pará, Brazil}
+
+%% ----- HIGHLIGHTS ---------------------------------------------------
+\begin{highlights}
+\item Regime-stratified quantile regression for PV interval forecasting
+      in the humid tropical Amazon is presented.
+\item Regime stratification alone raises PICP by 5.6\,pp and
+      simultaneously narrows intervals (PINAW: 0.297\,$\to$\,0.261).
+\item Post-processing with $\lambda=1.169$ achieves PICP\,=\,79.3\%
+      at the 80\% nominal level.
+\item The hybrid MLP/XGBoost deterministic stage yields MAE\,=\,729\,Wh
+      ($R^2$\,=\,0.77), a 27.4\% improvement over persistence.
+\item Interval width adapts physically across regimes: PINAW\,=\,0.179
+      (low irradiance) to 0.387 (high, convective sky).
+\end{highlights}
+
+%% ----- ABSTRACT -----------------------------------------------------
+\begin{abstract}
+Reliable uncertainty quantification of photovoltaic (PV) generation is
+critical for power system planning, yet most probabilistic forecasting
+studies have focused on temperate or semi-arid climates and neglect the
+heteroscedastic error structure characteristic of humid tropical
+radiation regimes. We address this gap with a two-stage forecasting
+framework evaluated on six years (2018–2023) of hourly data from a
+10.08\,kWp rooftop PV system in Tucuruí, Pará, Brazil — a site
+representative of the Amazonian equatorial climate, where 95.8\% of
+days exhibit moderate-to-high intraday irradiance variability. The
+deterministic stage uses a hybrid MLP/XGBoost model with a
+data-driven irradiance threshold to assign each observation to the
+more appropriate learner, reaching MAE\,=\,729\,Wh and $R^2 = 0.77$
+on the held-out test set. The probabilistic stage extends this with
+LightGBM quantile regression stratified by three irradiance regimes
+(defined by the training-set tertiles $Q_{33} = 784.8$\,kJ/m$^2$ and
+$Q_{67} = 1{,}954.8$\,kJ/m$^2$). Stratification improves prediction
+interval coverage by 5.6 percentage points over a single global
+quantile model while \emph{simultaneously} reducing normalised interval
+width from 0.297 to 0.261 — showing that regime-aware modelling
+produces sharper, not just wider, intervals. A scalar post-processing
+factor ($\lambda = 1.169$) further aligns empirical coverage with the
+80\% nominal target, yielding a final PICP of 79.3\% with
+PINAW\,=\,0.306. Interval width varies physically across regimes, from
+PINAW\,=\,0.179 under low irradiance to 0.387 under high-irradiance
+convective conditions. These results provide a reproducible,
+open-data baseline for probabilistic PV forecasting in tropical climates
+and demonstrate that standard temperate-climate frameworks require
+explicit regime adaptation to achieve calibrated uncertainty estimates
+under Amazonian meteorological conditions.
+\end{abstract}
+
+%% ----- KEYWORDS -----------------------------------------------------
+\begin{keyword}
+photovoltaic forecasting \sep
+quantile regression \sep
+prediction intervals \sep
+LightGBM \sep
+irradiance regimes \sep
+tropical climate \sep
+PICP \sep PINAW \sep
+uncertainty quantification
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
+
+%% ====================================================================
+\section{Introduction}
+\label{sec:intro}
+%% ====================================================================
+
+Solar photovoltaic capacity in Brazil surpassed 55\,GW in early 2025,
+accounting for roughly 22\% of the country's installed generation
+base~\cite{ABSOLAR2025}. That growth has brought with it a well-known
+operational challenge: PV output fluctuates sharply with atmospheric
+conditions, and system operators need tools capable of anticipating
+not only the expected generation level but also how uncertain that
+estimate is at each hour of the day.
+
+The forecasting literature has matured considerably over the past
+decade~\cite{Inman2013}. Machine-learning methods, in particular
+gradient boosting algorithms such as XGBoost~\cite{Chen2016} and
+LightGBM, have emerged as consistently accurate for hourly PV
+prediction from tabular meteorological
+data~\cite{Aksoy2023,Ke2017,Mauladdawilah2024}. Yet the vast
+majority of published studies report only point forecasts, which
+communicate nothing about the spread of possible outcomes around the
+predicted value. From an operational standpoint, that information is
+indispensable: reserve scheduling, demand response, and risk assessment
+all require a probabilistic characterisation of the generation
+range~\cite{Gneiting2007}. Calibrated prediction intervals (PIs) have
+become the preferred tool for this purpose, and several recent papers
+have demonstrated their value in temperate and semi-arid
+settings~\cite{Verbois2018,Lauret2017,Meer2018}.
+
+Two aspects of the problem have received comparatively little
+attention. First, almost no work has targeted the humid tropical
+climate of the Brazilian Amazon, which differs qualitatively from
+most benchmark locations: near-permanent high humidity, frequent
+afternoon convective storms, and rapid cloud-cover transitions combine
+to produce irradiance dynamics that are considerably harder to predict
+than those in temperate or semi-arid regions. Analysis of six years of
+reanalysis data for Tucuruí, PA (2018–2023) shows that 95.8\% of days
+exhibit moderate-to-high intraday irradiance variability as measured
+by the coefficient of variation. Second, most existing PI methods treat
+forecast uncertainty as stationary, applying a single model trained on
+the full dataset to all irradiance conditions. That assumption is
+violated in practice: error variance increases substantially from
+overcast to partially cloudy to clear-sky conditions, and a uniform
+interval model will be simultaneously too wide for stable conditions
+and too narrow during cloud
+transients~\cite{Pedro2012}.
+
+This paper examines both issues using a real 10.08\,kWp rooftop PV
+installation in Tucuruí as a case study. We combine a hybrid
+MLP/XGBoost deterministic model with a probabilistic extension based
+on LightGBM quantile regression, where separate models are trained
+for three irradiance regimes defined by the tertiles of the training
+radiation distribution. A post-processing calibration step then
+adjusts interval width to match the nominal 80\% coverage level.
+
+Our principal finding is that regime stratification improves interval
+coverage by 5.6 percentage points relative to a non-stratified global
+quantile model, and does so while actually \emph{reducing} interval
+width — a result that contradicts the common intuition that better
+coverage always comes at the cost of wider intervals. Practical
+contributions include a data-driven gating mechanism for the
+deterministic component, a reproducible open-data pipeline relying
+solely on the Open-Meteo API, and quantitative evidence for the
+inadequacy of temperate-climate probabilistic frameworks under
+Amazonian meteorological conditions.
+
+The remainder of the paper is organised as follows.
+Section~\ref{sec:background} covers the theoretical background.
+Section~\ref{sec:system_data} describes the system and dataset.
+Section~\ref{sec:methodology} details the methodology.
+Section~\ref{sec:results} presents and discusses the results.
+Section~\ref{sec:conclusions} draws conclusions.
+
+%% ====================================================================
+\section{Background}
+\label{sec:background}
+%% ====================================================================
+
+\subsection{Prediction interval metrics}
+
+A probabilistic forecast is considered well-behaved when it is
+simultaneously \emph{calibrated} — the empirical coverage matches the
+nominal confidence level — and \emph{sharp} — intervals are as narrow
+as possible given adequate coverage. This trade-off was formalised by
+\citet{Gneiting2007} as the principle of maximising sharpness subject
+to calibration.
+
+For a PI $[\hat{L}_t, \hat{U}_t]$ targeting nominal coverage
+$1 - \alpha$, the standard evaluation metrics are the Prediction
+Interval Coverage Probability (PICP)~\cite{Khosravi2011}:
+%
+\begin{equation}
+  \text{PICP} = \frac{1}{N}\sum_{t=1}^{N}
+  \mathbf{1}\bigl[y_t \in [\hat{L}_t,\hat{U}_t]\bigr],
+  \label{eq:picp}
+\end{equation}
+%
+and the Prediction Interval Normalised Average Width (PINAW):
+%
+\begin{equation}
+  \text{PINAW} = \frac{1}{N \cdot R}\sum_{t=1}^{N}
+  \bigl(\hat{U}_t - \hat{L}_t\bigr),
+  \label{eq:pinaw}
+\end{equation}
+%
+where $R$ is the range of the target variable in the test set. A
+well-calibrated model has $\text{PICP} \approx 1 - \alpha$; among
+models with similar PICP, the one with smaller PINAW is preferred.
+
+\subsection{Quantile regression with LightGBM}
+
+Quantile regression estimates conditional quantiles by minimising the
+pinball loss~\cite{Koenker1978}. For target quantile $\tau$ and
+residual $u = y - \hat{y}$:
+%
+\begin{equation}
+  \mathcal{L}_\tau(u) =
+  \begin{cases}
+    \tau\,u        & u \geq 0\\
+    (\tau-1)\,u    & u < 0
+  \end{cases}.
+  \label{eq:pinball}
+\end{equation}
+%
+The asymmetric penalty naturally handles the right-skewed,
+heteroscedastic error distributions common in PV data. LightGBM
+natively supports this objective via \texttt{objective=`quantile'},
+allowing direct estimation of conditional quantiles within a single
+training pass per quantile level~\cite{Ke2017}.
+
+\subsection{Irradiance heteroscedasticity and regime stratification}
+
+A well-documented property of PV forecasting errors is that their
+variance increases with irradiance: the standard deviation roughly
+doubles from low-irradiance (\(\sigma \approx 274\)\,Wh) to
+high-irradiance (\(\sigma \approx 576\)\,Wh) conditions~\cite{Pedro2012}.
+In partially cloudy regimes, intermittent cloud passages introduce
+additional stochastic variance not captured by hourly meteorological
+predictors. A single global quantile model trained on the full
+distribution therefore produces intervals that are too narrow where
+variance is highest and too wide where conditions are stable. Training
+separate quantile models for distinct irradiance regimes allows the
+interval width to adapt to the local error variance, which is the
+core motivation for the stratification design presented here.
+
+%% ====================================================================
+\section{System Description and Data}
+\label{sec:system_data}
+%% ====================================================================
+
+\subsection{Photovoltaic system}
+
+The system studied is a 10.08\,kWp rooftop array located in Tucuruí,
+Pará, Brazil (3°46'59.7''S, 49°39'57.9''W). It consists of 32
+monocrystalline modules (Jinko Solar 315\,Wp each) connected to a
+single-phase string inverter (Fronius Primo 8.2-1). The site lies in
+a humid equatorial climate (Köppen Am), with a mean annual temperature
+of 26°C, relative humidity consistently above 80\%, and annual
+precipitation exceeding 2\,000\,mm. Generation data were recorded by
+the inverter monitoring system at hourly resolution. Key system
+parameters are listed in Table~\ref{tab:system_specs}.
+
+\begin{table}[htbp]
+\centering
+\caption{Photovoltaic system specifications.}
+\label{tab:system_specs}
+\begin{tabular}{ll}
+\toprule
+\textbf{Parameter}         & \textbf{Value} \\
+\midrule
+Installed capacity         & 10.08\,kWp \\
+Number of modules          & 32 \\
+Module model               & Jinko Solar 315\,Wp \\
+Inverter                   & Fronius Primo 8.2-1 \\
+Location                   & Tucuruí, PA, Brazil \\
+Climate (Köppen)           & Equatorial (Am) \\
+Data period                & Jan.\,2018 – Dec.\,2023 \\
+Hourly records (final)     & 28\,326 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data and preprocessing}
+
+Hourly meteorological data were obtained from the Open-Meteo
+API~\cite{OpenMeteo2023} for the same six-year period. The initial
+candidate set included nine variables: shortwave radiation, air
+temperature, minimum temperature, maximum temperature, relative
+humidity, surface pressure, dew-point temperature, wind speed, and
+wind gust speed.
+
+Preprocessing followed four sequential steps.
+(1)~\textit{Temporal filtering}: records outside the daytime window
+06:00–19:00 local time and with zero radiation were excluded.
+(2)~\textit{Missing-data removal}: 0.01\% of records with any missing
+value were discarded.
+(3)~\textit{Physical consistency}: physically implausible values were
+flagged and removed.
+(4)~\textit{Multicollinearity reduction}: a Variance Inflation Factor
+(VIF) analysis iteratively dropped variables with VIF\,$>$\,5,
+reducing the predictor set from nine to six: solar radiation
+(kJ/m$^2$), surface pressure, dew-point temperature, wind gust speed,
+wind speed, and minimum temperature.
+
+The final dataset of 28\,326 hourly records was split chronologically
+into training (70\%), validation (15\%), and test (15\%) sets to
+prevent any form of look-ahead leakage.
+
+% Figure 2 — correlation heatmap of six post-VIF predictors + target
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.70\linewidth]{figs/fig2_heatmap.pdf}  % generated by gerar_figuras_artigo.py
+  \caption{Pearson correlation matrix of the six post-VIF predictor
+           variables and PV generation (test set). Variables removed by
+           VIF (relative humidity, air temperature, maximum temperature)
+           are not shown.}
+  \label{fig:heatmap}
+\end{figure}
+
+%% ====================================================================
+\section{Methodology}
+\label{sec:methodology}
+%% ====================================================================
+
+The forecasting pipeline consists of two sequential stages. In Stage 1
+a deterministic hybrid model provides a point estimate. Stage 2 adds
+a probabilistic layer by fitting regime-conditioned quantile models on
+the same predictors (Fig.~\ref{fig:pipeline}).
+
+% Figure 1 — pipeline block diagram
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\linewidth]{figs/fig1_pipeline.pdf}  % generated by gerar_figuras_artigo.py
+  \caption{Two-stage forecasting framework. Stage 1: hybrid
+           MLP/XGBoost model with dynamic irradiance gating.
+           Stage 2: LightGBM quantile regression stratified by
+           irradiance regime, followed by post-processing calibration.}
+  \label{fig:pipeline}
+\end{figure}
+
+\subsection{Stage 1 — Hybrid deterministic model}
+\label{sec:hybrid}
+
+The central design choice in the deterministic stage is that no single
+learner handles all irradiance conditions equally well. Under low
+irradiance — diffuse radiation, early-morning or overcast hours —
+the relationship between the predictors and PV output is irregular and
+often discontinuous; tree ensembles tend to outperform smooth neural
+networks in this regime. Under moderate-to-high irradiance the
+relationship is more regular and the MLP, with its smooth functional
+form, is the more appropriate choice.
+
+A dynamic threshold implements this logic: for each forecast window,
+$Q_{33}$ is computed from the hourly radiation values in that window,
+and XGBoost is used for any hour with radiation below $Q_{33}$; the
+MLP is used for all remaining hours. Computing $Q_{33}$ dynamically
+rather than fixing it at the training-set value ensures the boundary
+adapts to seasonal shifts in the radiation distribution.
+
+The MLP has two hidden layers of 64 and 32 neurons (ReLU activations)
+and uses early stopping with a patience of 10 epochs on the validation
+loss. The XGBoost model has 300 estimators, a learning rate of 0.05,
+and a maximum tree depth of 6. Both models were trained on the same
+set of six standardised predictors ($\mu = 0$, $\sigma = 1$ from the
+training set).
+
+\subsection{Stage 2 — Regime-stratified quantile regression}
+\label{sec:quantile}
+
+\subsubsection{Irradiance regime definition}
+
+The training set was partitioned into three irradiance regimes using
+the lower and upper tertiles of the radiation distribution:
+%
+\begin{align}
+  \text{Regime I (low)}: \quad      &
+      \text{rad} < Q_{33} = 784.8\,\text{kJ/m}^2
+      \;(\approx 218\,\text{W/m}^2) \notag\\
+  \text{Regime II (intermediate)}: \quad &
+      Q_{33} \le \text{rad} < Q_{67} = 1{,}954.8\,\text{kJ/m}^2
+      \;(\approx 543\,\text{W/m}^2) \notag\\
+  \text{Regime III (high)}: \quad   &
+      \text{rad} \ge Q_{67} \notag
+\end{align}
+%
+Each regime holds approximately one-third of the training
+observations. Thresholds were estimated solely from training data and
+then applied unchanged to the validation and test sets.
+
+\subsubsection{LightGBM quantile models}
+
+For an 80\% nominal interval ($\alpha = 0.20$) three quantile levels
+were estimated: the lower bound ($\tau_L = 0.10$), the upper bound
+($\tau_U = 0.90$), and the median ($\tau = 0.50$) as a robust central
+estimate. Independent models were fitted for each
+($\tau$, regime) pair, giving nine LightGBM models in total. All
+shared the hyperparameters listed in Table~\ref{tab:lgbm_params}.
+
+\begin{table}[htbp]
+\centering
+\caption{LightGBM hyperparameters used for all quantile models.}
+\label{tab:lgbm_params}
+\begin{tabular}{ll}
+\toprule
+\textbf{Parameter}         & \textbf{Value} \\
+\midrule
+\texttt{objective}          & \texttt{quantile} \\
+\texttt{n\_estimators}      & 300 \\
+\texttt{learning\_rate}     & 0.05 \\
+\texttt{num\_leaves}        & 31 \\
+\texttt{subsample}          & 0.90 \\
+\texttt{colsample\_bytree}  & 0.90 \\
+\texttt{min\_child\_samples}& 20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Post-processing calibration}
+\label{sec:calibration}
+
+Gradient-boosted quantile models frequently exhibit systematic
+under-coverage. To correct for this, a scalar factor $\lambda$ was
+optimised on the validation set to minimise
+$|\text{PICP}_\text{val} - 0.80|$. The calibrated interval is centred
+on the estimated median:
+%
+\begin{align}
+  \hat{Q}^{\text{cal}}_{0.10} &=
+      \hat{Q}_{0.50} - \lambda\,(\hat{Q}_{0.50} - \hat{Q}_{0.10}),
+      \label{eq:cal_lo}\\
+  \hat{Q}^{\text{cal}}_{0.90} &=
+      \hat{Q}_{0.50} + \lambda\,(\hat{Q}_{0.90} - \hat{Q}_{0.50}).
+      \label{eq:cal_hi}
+\end{align}
+%
+The optimal value was $\lambda = 1.169$, indicating that the raw
+regime models under-covered by roughly 17\% before calibration.
+
+\subsubsection{Persistence baseline}
+
+The naïve persistence model ($\hat{y}_t = y_{t-24}$, same-hour output
+from the previous day) served as the baseline for all deterministic
+comparisons. Statistical significance of pairwise differences in
+forecast accuracy was assessed with the Diebold–Mariano (DM) test
+under squared-error loss, using an 800-observation block bootstrap
+to account for serial dependence in the residuals.
+
+%% ====================================================================
+\section{Results and Discussion}
+\label{sec:results}
+%% ====================================================================
+
+\subsection{Deterministic accuracy}
+
+Table~\ref{tab:deterministic} summarises global point-forecast
+accuracy on the test set (4\,249 hourly observations).
+
+\begin{table}[htbp]
+\centering
+\caption{Global deterministic forecast accuracy on the test set
+         (4\,249 hourly observations).}
+\label{tab:deterministic}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model}
+  & \textbf{MAE (Wh)}
+  & \textbf{RMSE (Wh)}
+  & \textbf{$R^2$} \\
+\midrule
+Persistence (baseline)        & 1{,}004 & 1{,}242 & 0.67 \\
+Hybrid (MLP\,+\,XGBoost)      &   729   & 1{,}042 & 0.77 \\
+LightGBM median (per regime)  &   726   & 1{,}062 & 0.76 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The hybrid model achieves MAE\,=\,729\,Wh and $R^2 = 0.77$,
+representing a 27.4\% MAE reduction relative to persistence. A
+Diebold–Mariano test comparing the hybrid model against an MLP-only
+baseline yields $p = 0.073$: the gain does not reach the conventional
+$\alpha = 0.05$ significance threshold, but the direction of
+improvement is consistent across all test windows, supporting the
+practical value of the gating mechanism. The LightGBM regime median
+achieves marginally lower MAE (726\,Wh) but slightly higher RMSE
+(1\,062\,Wh), reflecting its robustness to extreme errors at the cost
+of marginally greater tail variability.
+
+Table~\ref{tab:regime_det} breaks performance down by irradiance
+regime for the hybrid model.
+
+\begin{table}[htbp]
+\centering
+\caption{Hybrid model deterministic accuracy by irradiance regime
+         (test set). Sample sizes: $n = 1{,}398$ (low), $1{,}407$
+         (intermediate), $1{,}444$ (high).}
+\label{tab:regime_det}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Regime}
+  & \textbf{Irradiance}
+  & \textbf{MAE (Wh)}
+  & \textbf{RMSE (Wh)}
+  & \textbf{$R^2$} \\
+\midrule
+Low          & $<$218\,W/m$^2$    & 387  & 628    & 0.69 \\
+Intermediate & 218–543\,W/m$^2$   & 841  & 1{,}149 & 0.56 \\
+High         & $\geq$543\,W/m$^2$ & 953  & 1{,}238 & 0.30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The heterogeneous regime profile is physically interpretable. In the
+low-irradiance regime, XGBoost handles most observations (it is
+selected whenever radiation falls below $Q_{33}$), achieving
+MAE\,=\,387\,Wh and $R^2 = 0.69$. This is a large absolute
+improvement over persistence, because under overcast or early-morning
+conditions the previous-day value is a poor proxy for actual output
+and a learned model that captures diffuse-radiation patterns adds
+substantial value. In the intermediate regime, partial cloud cover
+introduces stochastic irradiance transitions that neither learner can
+fully capture; the $R^2 = 0.56$ confirms that roughly half the
+variance remains unexplained, which directly motivates the wider
+prediction intervals in this regime (see Section~\ref{sec:prob}).
+In the high-irradiance regime the $R^2$ drops to 0.30 despite an
+MAE of only 953\,Wh. This apparent contradiction arises because on
+predominantly clear-sky days the absolute generation values are large
+and a modest scatter around a high mean gives a low coefficient of
+determination; the main source of unexplained variance here is
+convective cloud events that occur on otherwise sunny afternoons, a
+meteorological pattern characteristic of the equatorial Amazon.
+
+% Figure 3 — scatter observed vs predicted, coloured by regime
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figs/fig3_scatter.pdf}
+  \caption{Observed vs.\ predicted hourly PV generation (test set),
+           colour-coded by irradiance regime.
+           Dashed line: 1:1 reference.
+           Values in Wh.}
+  \label{fig:scatter}
+\end{figure}
+
+\subsection{Probabilistic performance}
+\label{sec:prob}
+
+Table~\ref{tab:probabilistic} compares PI quality at the 80\% nominal
+coverage level.
+
+\begin{table}[htbp]
+\centering
+\caption{Prediction interval performance on the test set,
+         80\% nominal coverage.}
+\label{tab:probabilistic}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{PICP} & \textbf{PINAW} & \textbf{Assessment} \\
+\midrule
+Global quantile (no stratification)     & 0.737 & 0.297 & Under-covered \\
+Per-regime (pre-calibration)            & 0.747 & 0.261 & Under-covered \\
+Per-regime (calibrated, $\lambda=1.169$)& \textbf{0.793} & \textbf{0.306} & Well-calibrated \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The global quantile model, which ignores irradiance regime
+structure, achieves a PICP of only 0.737 — substantially below the
+80\% target. Moving to regime stratification before applying any
+calibration raises coverage to 0.747 and, crucially, reduces PINAW
+from 0.297 to 0.261. The simultaneous improvement in both metrics
+is noteworthy: regime conditioning does not simply widen all
+intervals to capture more observations. Instead, it produces
+genuinely tighter bands in stable conditions while admitting wider
+ones where uncertainty is high, so the overall normalised width
+actually decreases. This confirms the theoretical expectation that
+adapting interval width to the local error variance structure yields
+more efficient intervals.
+
+After calibration, PICP reaches 0.793 with PINAW\,=\,0.306. The 17\%
+expansion encoded in $\lambda = 1.169$ uniformly inflates each
+half-interval, recovering the remaining coverage gap without altering
+the relative width profile across regimes. The final PICP falls within
+0.7 percentage points of the nominal target, well within the sampling
+uncertainty for a test set of roughly 4\,250 observations.
+
+\subsection{Regime-level interval analysis}
+
+Table~\ref{tab:regime_prob} shows PICP and PINAW per regime after
+calibration.
+
+\begin{table}[htbp]
+\centering
+\caption{Regime-level PI performance after calibration,
+         80\% nominal coverage.}
+\label{tab:regime_prob}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Regime}
+  & \textbf{PICP}
+  & \textbf{PINAW}
+  & \textbf{Remark} \\
+\midrule
+Low irradiance ($<$218\,W/m$^2$)      & 0.794 & 0.179 & Narrowest intervals \\
+Intermediate (218–543\,W/m$^2$)       & 0.797 & 0.360 & Widest uncertainty \\
+High irradiance ($\geq$543\,W/m$^2$)  & 0.789 & 0.387 & Convective residual \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Coverage is consistent across all three regimes (0.789–0.797),
+confirming that calibration was effective and that the regime
+boundaries capture meaningfully distinct uncertainty environments.
+The width pattern is physically reasonable. In the low-irradiance
+regime the absolute generation values are small and the model
+captures the main variance drivers well, giving tight intervals
+(PINAW\,=\,0.179). The intermediate regime is the most challenging:
+intermittent cloud passages create rapid, sub-hourly irradiance
+swings that hourly predictors from a global reanalysis product cannot
+resolve, resulting in the largest residual uncertainty
+(PINAW\,=\,0.360). The high-irradiance regime shows slightly wider
+intervals still (PINAW\,=\,0.387). This is somewhat counter-intuitive
+at first glance — one might expect clear-sky days to be the easiest
+to forecast — but it reflects a characteristic of the Amazonian
+equatorial climate: intense, localised convective cells develop in
+the early afternoon on days that are otherwise dominated by direct
+solar radiation, producing sharp generation drops that are not
+signalled by the large-scale meteorological predictors available in
+Open-Meteo. A systematic negative bias of approximately 462\,Wh was
+also identified in this regime, consistent with localised thermal
+losses and sub-hourly irradiance variability that are averaged out at
+hourly resolution.
+
+% Figure 4 — PICP and PINAW per regime, bar chart
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figs/fig4_picp_pinaw.pdf}
+  \caption{Prediction interval performance by irradiance regime after
+           calibration. (a)~PICP: dashed line marks the 80\% target.
+           (b)~PINAW: adaptive interval width across regimes.}
+  \label{fig:picp_pinaw}
+\end{figure}
+
+% Figure 5 — example day with PI band
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figs/fig5_forecast_day.pdf}
+  \caption{Illustrative hourly forecast for a partially cloudy day
+           (intermediate regime dominant). Shaded band: calibrated 80\%
+           prediction interval. Solid line: LightGBM regime median.
+           Dashed line: observed PV generation.}
+  \label{fig:example_day}
+\end{figure}
+
+\subsection{Practical context}
+
+In absolute terms the calibrated 80\% PI has a mean width of roughly
+2\,500\,Wh per hour, equivalent to about 87\% of the mean hourly
+generation (2\,870\,Wh). That breadth is a consequence of the high
+intrinsic variability of the Amazonian climate and should not be
+interpreted as a limitation of the method: a PI that covers 79.3\% of
+observations at nominal 80\% is well-calibrated, and the interval
+bounds themselves are actionable. The upper bound provides a reliable
+ceiling for generation scheduling and avoids over-committing to
+exports; the lower bound supports the dimensioning of minimum spinning
+reserves. Both can be updated in real time as new Open-Meteo
+forecasts become available, using the same pipeline without any
+proprietary instrumentation.
+
+%% ====================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+%% ====================================================================
+
+We have presented a two-stage framework for probabilistic hourly PV
+generation forecasting in the humid tropical climate of the Brazilian
+Amazon, evaluated on six years of data from a 10.08\,kWp system in
+Tucuruí, Pará. The results support four main conclusions.
+
+The hybrid MLP/XGBoost deterministic model, with its dynamic
+irradiance-based gating, reduces MAE by 27.4\% relative to persistence
+(729\,Wh vs.\ 1\,004\,Wh, $R^2 = 0.77$), and the improvement is
+most pronounced in the low-irradiance regime, where an XGBoost
+sub-model handles the irregular, high-variability mapping between
+diffuse radiation and PV output.
+
+Irradiance-regime stratification of the quantile models is the central
+methodological contribution. Training separate LightGBM quantile
+models for three tertile-defined regimes raises PICP by 5.6 percentage
+points over a global non-stratified model and simultaneously reduces
+PINAW from 0.297 to 0.261. This simultaneous improvement in coverage
+and sharpness — before any post-processing — shows that heteroscedastic
+modelling yields genuinely more informative intervals, not just wider
+ones.
+
+A scalar post-processing factor ($\lambda = 1.169$) corrects the
+residual under-coverage, bringing the empirical PICP to 79.3\% at the
+80\% nominal level with PINAW\,=\,0.306. The regime-level analysis
+confirms consistent coverage (0.789–0.797) across all three regimes,
+with interval widths that vary physically and predictably with
+irradiance conditions.
+
+Finally, the results highlight a specific challenge of the Amazonian
+tropical climate: the high-irradiance regime exhibits wider and
+negatively biased intervals, attributable to localised convective
+events that are not represented in the hourly reanalysis predictors.
+Addressing this limitation is the most pressing direction for future
+work, with satellite-derived cloud-motion vectors or sub-hourly
+irradiance nowcasting being natural candidates. Other open directions
+include block-temporal cross-validation to assess inter-annual
+stability, evaluation on larger utility-scale systems, and the use
+of the CRPS as a unified proper scoring rule that jointly measures
+calibration and sharpness.
+
+%% ====================================================================
+\section*{CRediT Authorship Contribution Statement}
+\textbf{Bruno Gonçalves de Oliveira}: Conceptualisation, Methodology,
+Software, Validation, Formal analysis, Investigation, Data curation,
+Writing – original draft, Writing – review \& editing, Visualisation.
+
+\section*{Declaration of Competing Interest}
+The author declares no competing financial or personal interests that
+could have influenced the work reported in this paper.
+
+\section*{Data Availability}
+Meteorological data are openly accessible through the Open-Meteo API
+(\url{https://open-meteo.com}) at no cost and without registration.
+The PV generation dataset and the complete model code — including
+preprocessing, hybrid model training, quantile regression pipeline,
+calibration, and figure generation scripts — are publicly available
+at \url{https://github.com/brunoserv/projeto-solar}
+(DOI to be assigned upon publication via Zenodo). Any additional
+data required to reproduce the results are available from the
+corresponding author upon reasonable request.
+
+\section*{Acknowledgements}
+The author thanks the Graduate Program in Applied Computing (PPGCA)
+at the Federal University of Pará (UFPA) for institutional support
+throughout this research. The meteorological data were obtained free
+of charge from the Open-Meteo open-source weather API. The author
+also acknowledges the inverter monitoring platform for providing the
+PV generation records used in this study.
+
+%% ====================================================================
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

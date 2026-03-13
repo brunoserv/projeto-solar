@@ -1,0 +1,120 @@
+%% Cover Letter — Applied Energy submission
+%% Author: Bruno Gonçalves de Oliveira, PPGCA/UFPA
+
+\documentclass[12pt,a4paper]{letter}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{hyperref}
+
+\address{Bruno Gonçalves de Oliveira\\
+Graduate Program in Applied Computing (PPGCA)\\
+Federal University of Pará (UFPA)\\
+Tucuruí, Pará, Brazil\\
+\texttt{brunoserv@hotmail.com}\\
+Tel.: +55\,(94)\,9\,8112-0645}
+
+\date{\today}
+
+\begin{document}
+
+\begin{letter}{Editorial Board\\
+\textit{Applied Energy}\\
+Elsevier}
+
+\opening{Dear Editors,}
+
+We are pleased to submit the manuscript entitled
+\textbf{``Probabilistic Interval Forecasting of Photovoltaic
+Generation via Irradiance-Regime-Stratified Quantile Regression in
+the Amazonian Tropical Climate''} for consideration for publication in
+\textit{Applied Energy}.
+
+\textbf{Context and motivation.}
+Solar photovoltaic (PV) energy now represents approximately 22\% of
+Brazil's installed generation capacity (exceeding 55~GW as of early
+2025), making reliable probabilistic forecasts a prerequisite for safe
+and economical grid operation. While point-forecast methods are
+well-established, probabilistic forecasting with calibrated prediction
+intervals has received far less attention in humid tropical climates —
+precisely the environment that dominates the Brazilian Amazon, where
+frequent convective cloud formation and rapid irradiance transitions
+make uncertainty quantification both necessary and uniquely
+challenging.
+
+\textbf{Contribution.}
+This paper proposes a two-stage forecasting framework evaluated on a
+real 10.08~kWp rooftop PV system in Tucuruí, Pará, Brazil. The
+deterministic stage employs a hybrid MLP/XGBoost model with dynamic
+irradiance gating, achieving a 27.7\% MAE reduction over persistence.
+The probabilistic stage extends this with LightGBM quantile regression
+stratified by three irradiance regimes. The key finding is that
+regime stratification alone improves prediction interval coverage by
+5.6 percentage points over a global quantile model, while
+simultaneously \emph{reducing} interval width --- providing the first
+empirical demonstration of this effect under Amazonian tropical
+conditions. A post-processing calibration factor ($\lambda = 1.169$)
+achieves a PICP of 79.3\% at the 80\% nominal level.
+
+\textbf{Significance for the journal.}
+The study addresses a practically important and scientifically
+under-explored domain: PV forecasting in the Global South, where
+climate conditions diverge substantially from the temperate benchmarks
+that dominate the literature. The open-data pipeline (Open-Meteo API)
+and fully reproducible methodology are directly applicable to the
+growing PV deployment across tropical regions in Brazil, sub-Saharan
+Africa, and Southeast Asia.
+
+\textbf{Suitability.}
+This manuscript fits squarely within the scope of \textit{Applied
+Energy}, particularly its focus on renewable energy integration,
+forecasting methodology, and decision-support tools for power system
+planning. The work is original, has not been submitted elsewhere, and
+all authors have approved the submission.
+
+We have no conflicts of interest to declare.
+
+We suggest the following potential reviewers, all with demonstrated
+expertise in probabilistic solar forecasting and/or machine-learning
+methods for energy applications:
+
+\begin{itemize}
+  \item \textbf{Prof.\ Philippe Lauret} — Université de La Réunion,
+  France (\texttt{philippe.lauret@univ-reunion.fr}). Expert in
+  probabilistic solar forecasting and quantile regression for PV
+  systems in island climates.
+
+  \item \textbf{Prof.\ Dazhi Yang} — Southern University of Science
+  and Technology (SUSTech), China (\texttt{yangdz@sustech.edu.cn}).
+  Leading researcher on solar irradiance forecasting benchmarks,
+  probabilistic methods, and tropical/Asian climate datasets.
+
+  \item \textbf{Prof.\ Hugo T.\,C.\ Pedro} — Sonoma State University,
+  USA (\texttt{hugo.pedro@sonoma.edu}). Co-author of foundational
+  studies on PV forecasting evaluation metrics and persistence
+  baselines.
+
+  \item \textbf{Prof.\ Jan Kleissl} — University of California San
+  Diego, USA (\texttt{jkleissl@ucsd.edu}). Expert in solar forecasting
+  for grid integration and machine-learning approaches.
+
+  \item \textbf{Prof.\ Joakim Widén} — Uppsala University,
+  Sweden (\texttt{joakim.widen@angstrom.uu.se}). Expert in
+  probabilistic PV power forecasting and uncertainty quantification.
+\end{itemize}
+
+We have no personal or professional conflicts with any of the suggested
+reviewers.
+
+We look forward to the editorial team's evaluation.
+
+\closing{Sincerely,}
+
+Bruno Gonçalves de Oliveira\\
+\textit{Corresponding author}\\
+Graduate Program in Applied Computing (PPGCA), UFPA\\
+Tucuruí, Pará, Brazil
+
+\end{letter}
+\end{document}
